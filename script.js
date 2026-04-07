@@ -85,16 +85,18 @@ const updatedEl = document.getElementById("updated");
 
 const REFRESH_MS = 15 * 60 * 1000; // 15 minutes
 
+const COINGECKO_URL =
+  "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=false";
+
 async function fetchPrice() {
   try {
-    const res  = await fetch("/api/price?symbol=ETH-USD");
+    const res  = await fetch(COINGECKO_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    if (data.error) throw new Error(data.error);
-
-    const price  = data.price;
-    const change = data.change;
-    const pct    = data.changePct;
+    const price = data.ethereum.usd;
+    const pct   = data.ethereum.usd_24h_change;
+    const change = price * (pct / (100 + pct)); // derive USD change from pct
 
     priceEl.textContent = "$" + price.toLocaleString("en-US", {
       minimumFractionDigits: 2,
